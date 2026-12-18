@@ -1,12 +1,197 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Radar-Hexagonal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radar-Hexagonal (R-HEXAGONAL) — Documentación para Mercado Libre DevCenter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020;--bg-elev:#111827;--fg:#e5e7eb;--muted:#9ca3af;
+  --accent:#06b6d4;--accent-2:#22d3ee;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;
+  --card:#151d32;--border:#1f2937;--radius:12px;--max:980px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6;padding:40px 20px}
+a{color:var(--accent-2);text-decoration:none}a:hover{text-decoration:underline}
+code,pre{font-family:'JetBrains Mono',monospace}
+.container{max-width:var(--max);margin:0 auto}
+header{text-align:center;margin-bottom:48px}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px}
+.tagline{color:var(--muted);font-size:1.1rem;font-weight:500}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:0.75rem;font-weight:600;background:rgba(6,182,212,.15);color:var(--accent);border:1px solid rgba(6,182,212,.3);margin-top:12px}
+section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:24px}
+h2{font-size:1.35rem;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+h2::before{content:'';width:4px;height:24px;background:linear-gradient(180deg,var(--accent),var(--accent-2));border-radius:2px}
+h3{font-size:1.05rem;font-weight:600;margin:20px 0 10px;color:var(--fg)}
+p{margin-bottom:12px;color:var(--muted)}
+ul,ol{margin:12px 0 12px 24px;color:var(--muted)}li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--fg);font-weight:600;background:rgba(255,255,255,.03)}td{color:var(--muted)}
+tr:last-child td{border-bottom:none}
+pre{background:#08101c;border:1px solid var(--border);border-radius:8px;padding:16px;overflow-x:auto;margin:16px 0;font-size:0.85rem;line-height:1.5}
+code.inline{background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;font-size:0.85em}
+.flow{background:linear-gradient(135deg,rgba(6,182,212,.08),rgba(34,211,238,.04));border:1px solid rgba(6,182,212,.2);border-radius:var(--radius);padding:20px;margin:16px 0;overflow-x:auto}
+.flow pre{background:transparent;border:none;padding:0;margin:0;color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:16px 0}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:20px}
+.card h4{font-size:0.95rem;font-weight:600;margin-bottom:8px;color:var(--fg)}
+.card p{font-size:0.85rem;margin:0;color:var(--muted)}
+.footer{text-align:center;margin-top:48px;padding-top:24px;border-top:1px solid var(--border);color:var(--muted);font-size:0.85rem}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.toc a{padding:6px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:0.85rem;color:var(--muted);transition:all .2s}
+.toc a:hover{background:var(--accent);color:#000;border-color:var(--accent);text-decoration:none}
+</style>
 </head>
 <body>
-  <h1>Radar-Hexagonal</h1>
-  <p>Herramienta interna de análisis de precios y demanda en Mercado Libre Colombia.</p>
+<div class="container">
+<header>
+<h1>Radar-Hexagonal <span style="font-weight:400;">(R-HEXAGONAL)</span></h1>
+<p class="tagline">Inteligencia comercial privada sobre API oficial de Mercado Libre Colombia (MCO)</p>
+<span class="badge">Solo lectura · OAuth 2.0 · Uso interno</span>
+</header>
+
+<nav class="toc" aria-label="Tabla de contenidos">
+<a href="#proposito">Propósito</a>
+<a href="#autenticacion">Autenticación</a>
+<a href="#endpoints">Endpoints</a>
+<a href="#arquitectura">Arquitectura OAuth</a>
+<a href="#casos-uso">Casos de uso</a>
+<a href="#privacidad">Privacidad y seguridad</a>
+<a href="#despliegue">Despliegue</a>
+</nav>
+
+<section id="proposito">
+<h2>Propósito</h2>
+<p><strong>Radar-Hexagonal (R-HEXAGONAL)</strong> es una herramienta interna de análisis de precios, demanda y disponibilidad para el mercado colombiano. Consume <strong>exclusivamente la API oficial de Mercado Libre</strong> (<code class="inline">api.mercadolibre.com</code>, sitio <code class="inline">MCO</code>) mediante autenticación <strong>OAuth 2.0</strong> con alcance <code class="inline">read</code> (solo lectura).</p>
+<ul>
+<li>Análisis privado de <strong>rangos de precios de mercado</strong> por categoría y región.</li>
+<li>Seguimiento de <strong>tendencias de categorías</strong> y disponibilidad de stock en tiempo real.</li>
+<li>Apoyo a decisiones de compra/venta basadas en datos públicos de Mercado Libre.</li>
+<li><strong>Uso interno únicamente</strong> — sin redistribución de datos ni almacenamiento de información personal de terceros.</li>
+</ul>
+</section>
+
+<section id="autenticacion">
+<h2>Autenticación y alcance</h2>
+<table>
+<thead><tr><th>Flujo OAuth 2.0</th><th>Uso</th><th>Alcance (scopes)</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">authorization_code</code></td><td>Usuario interactivo (consentimiento)</td><td><code class="inline">read</code></td></tr>
+<tr><td><code class="inline">client_credentials</code></td><td>Servicio a servicio (backend)</td><td><code class="inline">read</code></td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Solo lectura</strong>: la aplicación nunca escribe, modifica ni publica en Mercado Libre.</li>
+<li>Tokens de acceso y refresh se almacenan <strong>localmente en el servidor</strong> (archivo <code class="inline">.env</code> o base de datos SQLite con permisos <code class="inline">600</code>), sin exposición al navegador ni a terceros.</li>
+<li>Renovación automática de tokens antes de su expiración; revocación inmediata al detectar error <code class="inline">401/403</code>.</li>
+</ul>
+</section>
+
+<section id="endpoints">
+<h2>Endpoints oficiales consumidos</h2>
+<table>
+<thead><tr><th>Endpoint</th><th>Descripción</th><th>Parámetros clave</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">GET /sites/MCO/search</code></td><td>Búsqueda de publicaciones activas en Colombia</td><td><code class="inline">q</code>, <code class="inline">category</code>, <code class="inline">limit</code>, <code class="inline">offset</code>, <code class="inline">sort</code></td></tr>
+<tr><td><code class="inline">GET /items/{item_id}</code></td><td>Detalle completo (precio, stock, atributos)</td><td><code class="inline">attributes</code>, <code class="inline">include_attributes=all</code></td></tr>
+<tr><td><code class="inline">GET /trends/MCO/{category_id}</code></td><td>Tendencias de búsqueda y demanda por categoría</td><td><code class="inline">date_from</code>, <code class="inline">date_to</code></td></tr>
+<tr><td><code class="inline">GET /categories/{category_id}</code></td><td>Metadatos de categoría</td><td>—</td></tr>
+<tr><td><code class="inline">GET /users/{user_id}</code></td><td>Info pública del vendedor (reputación, ubicación)</td><td>—</td></tr>
+</tbody>
+</table>
+<p>Todos los requests incluyen <code class="inline">Authorization: Bearer &lt;access_token&gt;</code> y respetan cabeceras <code class="inline">X-RateLimit-*</code>.</p>
+</section>
+
+<section id="arquitectura">
+<h2>Arquitectura del flujo OAuth 2.0</h2>
+
+<h3>Flujo <code class="inline">authorization_code</code> (usuario interactivo)</h3>
+<div class="flow">
+<pre>┌─────────────┐     1. Redirect a auth.mercadolibre.com     ┌──────────────────┐
+│  Navegador  │ ──────────────────────────────────────────► │  auth.mercadolib │
+│  (Usuario)  │     authorization_code                        │  .com.ar         │
+└─────────────┘                                               └────────┬─────────┘
+                                                                        │
+                                    2. Callback con <code class="inline">code</code>          │
+                                                                        ▼
+┌─────────────┐     3. POST /oauth/token (code + secret)      ┌──────────────────┐
+│  Backend    │ ◄───────────────────────────────────────────── │  api.mercadolib  │
+│  (Servidor) │                                                │  .com            │
+└─────────────┘                                                └──────────────────┘
+      │                                                                 │
+      │ 4. access_token + refresh_token (guardado seguro local)        │
+      ▼                                                                 ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        CONSULTAS DE SOLO LECTURA                            │
+│  GET /sites/MCO/search?q=...&limit=50                                       │
+│  GET /items/MLA123456?attributes=price,available_quantity,seller_id         │
+│  GET /trends/MCO/MLA1000?date_from=2024-01-01                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+</div>
+
+<h3>Flujo <code class="inline">client_credentials</code> (backend sin usuario)</h3>
+<pre>POST /oauth/token
+  grant_type=client_credentials
+  client_id=...
+  client_secret=...
+→ access_token (válido ~6h, renovable automáticamente)
+</pre>
+</section>
+
+<section id="casos-uso">
+<h2>Casos de uso internos</h2>
+<div class="grid">
+<div class="card"><h4>📊 Rangos de precios</h4><p><code class="inline">/sites/MCO/search?category=MLA1055&sort=price_asc&limit=50</code> → percentiles P10/P50/P90 para definir precio de entrada/venta.</p></div>
+<div class="card"><h4>📈 Tendencias de demanda</h4><p><code class="inline">/trends/MCO/{category_id}</code> semanal/mensual → detecta categorías en crecimiento o estacionales.</p></div>
+<div class="card"><h4>📦 Disponibilidad y stock</h4><p><code class="inline">/items/{id}</code> → <code class="inline">available_quantity</code>, <code class="inline">status</code>, <code class="inline">seller_id</code> → filtra vendedores <code class="inline">green</code> con stock &gt; umbral.</p></div>
+<div class="card"><h4>🎯 Benchmark competitivo</h4><p>Compara precios de mismas palabras clave entre vendedores → identifica gaps sin scraping ni bots.</p></div>
+</div>
+</section>
+
+<section id="privacidad">
+<h2>Política de privacidad y seguridad</h2>
+<table>
+<thead><tr><th>Principio</th><th>Implementación</th></tr></thead>
+<tbody>
+<tr><td>Solo lectura</td><td>Scopes <code class="inline">read</code> únicamente; endpoints mutantes bloqueados en código.</td></tr>
+<tr><td>Sin datos personales</td><td>No se almacenan <code class="inline">buyer_id</code>, emails, teléfonos, direcciones de compradores.</td></tr>
+<tr><td>Credenciales locales</td><td><code class="inline">client_id</code> / <code class="inline">client_secret</code> / <code class="inline">refresh_token</code> en <code class="inline">.env</code> (gitignored) o SQLite con permisos <code class="inline">600</code>.</td></tr>
+<tr><td>Sin persistencia de terceros</td><td>Resultados de API se procesan en memoria; solo se guardan agregados anónimos (precio medio, stock medio).</td></tr>
+<tr><td>Revocación controlada</td><td>Botón "Revocar acceso" en UI admin → <code class="inline">POST /oauth/revoke</code> + borrado local.</td></tr>
+<tr><td>Auditoría</td><td>Log de requests (endpoint, timestamp, status) sin payloads sensibles.</td></tr>
+<tr><td>Cumplimiento ML DevCenter</td><td>Respeta <code class="inline">X-RateLimit-*</code>, <code class="inline">Retry-After</code>, <code class="inline">User-Agent</code> identificativo.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="despliegue">
+<h2>Despliegue (resumen)</h2>
+<pre># 1. Configurar variables de entorno (NO committear)
+cp .env.example .env
+# Editar .env con tus credenciales de Mercado Libre
+
+# 2. Levantar servicio
+docker compose up -d
+
+# 3. Autorizar OAuth (una vez)
+# Abrir http://localhost:8095/auth/mercadolibre
+# Conceder permisos → tokens se guardan localmente
+
+# 4. Consultar endpoints internos
+curl -H "Authorization: Bearer &lt;token_interno&gt;" \
+  http://localhost:8095/api/search?q=zapatillas&limit=20
+</pre>
+<p><strong>Nota</strong>: El código fuente de la herramienta es <strong>privado</strong>. Este repositorio contiene <strong>solo la documentación pública</strong> requerida para la aprobación en Mercado Libre DevCenter.</p>
+</section>
+
+<footer class="footer">
+<p>Radar-Hexagonal (R-HEXAGONAL) — Inteligencia comercial privada sobre datos públicos de Mercado Libre Colombia (MCO).</p>
+<p>Documentación sujeta a <a href="https://developers.mercadolibre.com.ar/es_ar/terminos-y-condiciones">Términos de uso de la API</a> y <a href="https://developers.mercadolibre.com.ar/es_ar/devcenter">Políticas de DevCenter</a>.</p>
+</footer>
+</div>
 </body>
 </html>
